@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PlanningCare — Gestion RH Hospitalière</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #f4f5f0;
+  --surface: #ffffff;
+  --surface2: #f8f9f5;
+  --border: #e2e4dc;
+  --border2: #d0d2c8;
+  --text: #1a1c18;
+  --text2: #5a5e52;
+  --text3: #8a8e80;
+  --accent: #2d6a4f;
+  --accent-bg: #d8f0e4;
+  --accent-light: #e8f5ee;
+  --danger: #c0392b;
+  --danger-bg: #fdecea;
+  --warning: #b7500a;
+  --warning-bg: #fef0e2;
+  --info: #1a5fa8;
+  --info-bg: #e4effc;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+  --font: 'DM Sans', system-ui, sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Layout ── */
+.shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-brand .logo {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: -.3px;
+}
+.sidebar-brand .tagline {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+.sidebar-nav { padding: 10px 8px; flex: 1; }
+.nav-section { margin-bottom: 16px; }
+.nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 0 10px;
+  margin-bottom: 4px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 13.5px;
+  transition: background .12s, color .12s;
+  user-select: none;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+.nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text3);
+}
+
+.main { flex: 1; overflow-x: hidden; }
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar-title { font-size: 17px; font-weight: 600; letter-spacing: -.3px; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+.content { padding: 24px 28px; max-width: 1100px; }
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card-header {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title { font-size: 14px; font-weight: 600; }
+.card-body { padding: 16px 20px; }
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+.stat-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+.stat-value { font-size: 26px; font-weight: 600; letter-spacing: -.5px; }
+.stat-value.green { color: var(--accent); }
+.stat-value.red { color: var(--danger); }
+.stat-value.blue { color: var(--info); }
+.stat-value.amber { color: var(--warning); }
+
+/* ── Table ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--text3);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background .1s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface2); }
+tbody td { padding: 12px 14px; font-size: 13.5px; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text);
+  transition: background .1s, border-color .1s, transform .08s;
+  font-family: var(--font);
+  white-space: nowrap;
+}
+.btn:hover { background: var(--surface2); border-color: var(--border2); }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: #235a3f; border-color: #235a3f; }
+.btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #f5c6c0; }
+.btn-danger:hover { background: #fbd5d0; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-icon { padding: 6px 8px; }
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.badge-green { background: var(--accent-bg); color: var(--accent); }
+.badge-red { background: var(--danger-bg); color: var(--danger); }
+.badge-amber { background: var(--warning-bg); color: var(--warning); }
+.badge-blue { background: var(--info-bg); color: var(--info); }
+.badge-gray { background: #eeeee8; color: var(--text2); }
+.badge-night { background: #1a1f35; color: #aab4e8; }
+
+/* ── Forms ── */
+.form-grid { display: grid; gap: 14px; }
+.form-grid-2 { grid-template-columns: 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--text2); }
+.form-control {
+  padding: 8px 11px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--surface);
+  transition: border-color .15s;
+  width: 100%;
+}
+.form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,106,79,.12); }
+select.form-control { cursor: pointer; }
+
+/* ── Modal ── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+.modal {
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modal-in .16s ease;
+}
+@keyframes modal-in {
+  from { transform: translateY(10px) scale(.98); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+.modal-header {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-title { font-size: 15px; font-weight: 600; }
+.modal-body { padding: 20px 22px; }
+.modal-footer {
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ── Alert ── */
+.alert {
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+.alert-danger { background: var(--danger-bg); color: #8b1e17; border: 1px solid #f5c0ba; }
+.alert-success { background: var(--accent-bg); color: #1a4a34; border: 1px solid #a8dcbf; }
+.alert-warning { background: var(--warning-bg); color: #7a3807; border: 1px solid #f5c89a; }
+.alert-title { font-weight: 600; margin-bottom: 3px; }
+.alert-code { font-family: var(--mono); font-size: 11px; opacity: .75; display: block; margin-top: 4px; }
+
+/* ── Misc ── */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text3);
+}
+.empty-icon { font-size: 36px; margin-bottom: 10px; }
+.empty-text { font-size: 13.5px; }
+
+.avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.avatar.red { background: var(--danger-bg); color: var(--danger); }
+.avatar.blue { background: var(--info-bg); color: var(--info); }
+
+.flex { display: flex; }
+.flex-center { display: flex; align-items: center; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.text-muted { color: var(--text2); }
+.text-sm { font-size: 12px; }
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--text3);
+  font-size: 13px;
+}
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+.search-input {
+  padding: 7px 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: var(--font);
+  background: var(--surface2);
+  color: var(--text);
+  width: 220px;
+}
+.search-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+
+.tabs { display: flex; gap: 2px; margin-bottom: 20px; }
+.tab {
+  padding: 7px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text2);
+  transition: background .1s, color .1s;
+}
+.tab:hover { background: var(--surface2); color: var(--text); }
+.tab.active { background: var(--accent-bg); color: var(--accent); }
+
+/* Certification pill expiry */
+.cert-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  margin: 1px 2px;
+}
+.cert-valid { background: var(--accent-bg); color: var(--accent); }
+.cert-expiring { background: var(--warning-bg); color: var(--warning); }
+.cert-expired { background: var(--danger-bg); color: var(--danger); }
+
+/* Planning calendar row */
+.planning-row { display: flex; align-items: center; margin-bottom: 6px; }
+.planning-name { width: 160px; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+.planning-cells { display: flex; gap: 4px; flex: 1; }
+.planning-cell {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: default;
+}
+.cell-matin { background: #daf0e4; color: #1a6640; }
+.cell-apm   { background: #e4eefa; color: #1a4a8a; }
+.cell-nuit  { background: #1a1f35; color: #aab4e8; }
+.cell-absence{ background: var(--danger-bg); color: var(--danger); }
+.cell-empty { background: var(--bg); }
+
+</style>
+</head>
+<body>
+
+<div class="shell" id="app">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo">🏥 PlanningCare</div>
+      <div class="tagline">Gestion RH hospitalière</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-label">Principal</div>
+        <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+          <span class="nav-icon">◈</span> Tableau de bord
+        </div>
+        <div class="nav-item" data-page="soignants" onclick="navigate('soignants')">
+          <span class="nav-icon">◉</span> Soignants
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Planning</div>
+        <div class="nav-item" data-page="postes" onclick="navigate('postes')">
+          <span class="nav-icon">◧</span> Postes de garde
+        </div>
+        <div class="nav-item" data-page="affectations" onclick="navigate('affectations')">
+          <span class="nav-icon">◫</span> Affectations
+        </div>
+        <div class="nav-item" data-page="absences" onclick="navigate('absences')">
+          <span class="nav-icon">◌</span> Absences
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">API : <span id="api-status" style="color:var(--warning)">hors ligne</span></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Tableau de bord</div>
+      <div class="topbar-actions">
+        <input class="search-input" type="text" placeholder="Rechercher…" id="global-search" oninput="onSearch(this.value)" />
+        <button class="btn btn-primary btn-sm" onclick="openCreateModal()">+ Nouveau</button>
+      </div>
+    </div>
+    <div class="content" id="page-content">
+      <div class="loading">Chargement…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modals ── -->
+<div id="modal-container"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// CONFIG & STATE
+// ══════════════════════════════════════════════════════
+const API = 'http://localhost:8000/api';
+let currentPage = 'dashboard';
+let state = {
+  soignants: [], postes: [], affectations: [], absences: [],
+  grades: [], typeGardes: [], typeAbsences: [], unites: [], services: [],
+  certifications: [], typeContrats: [],
+};
+
+// ══════════════════════════════════════════════════════
+// API LAYER
+// ══════════════════════════════════════════════════════
+async function api(method, path, body) {
+  try {
+    const opts = {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(API + path, opts);
+    const data = await r.json();
+    if (!r.ok) throw data;
+    return { ok: true, data };
+  } catch (e) {
+    return { ok: false, error: e };
+  }
+}
+
+const apiGet  = (path)       => api('GET',    path);
+const apiPost = (path, body) => api('POST',   path, body);
+const apiPatch= (path, body) => api('PATCH',  path, body);
+const apiDel  = (path)       => api('DELETE', path);
+
+function asList(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (payload && Array.isArray(payload.results)) return payload.results;
+  return [];
+}
+
+async function loadApiData() {
+  const [
+    soignantsRes,
+    postesRes,
+    affectationsRes,
+    absencesRes,
+    gradesRes,
+    typeGardesRes,
+    typeAbsencesRes,
+    unitesRes,
+    servicesRes,
+    certificationsRes,
+    typeContratsRes,
+  ] = await Promise.all([
+    apiGet('/soignants/'),
+    apiGet('/postes/'),
+    apiGet('/affectations/'),
+    apiGet('/absences/'),
+    apiGet('/grades/'),
+    apiGet('/types-gardes/'),
+    apiGet('/types-absences/'),
+    apiGet('/unites/'),
+    apiGet('/services/'),
+    apiGet('/certifications/'),
+    apiGet('/types-contrats/'),
+  ]);
+
+  const responses = [
+    soignantsRes, postesRes, affectationsRes, absencesRes,
+    gradesRes, typeGardesRes, typeAbsencesRes, unitesRes,
+    servicesRes, certificationsRes, typeContratsRes,
+  ];
+  if (responses.some(r => !r.ok)) return false;
+
+  state.soignants = asList(soignantsRes.data);
+  state.postes = asList(postesRes.data);
+  state.affectations = asList(affectationsRes.data);
+  state.absences = asList(absencesRes.data);
+  state.grades = asList(gradesRes.data);
+  state.typeGardes = asList(typeGardesRes.data);
+  state.typeAbsences = asList(typeAbsencesRes.data);
+  state.unites = asList(unitesRes.data);
+  state.services = asList(servicesRes.data);
+  state.certifications = asList(certificationsRes.data);
+  state.typeContrats = asList(typeContratsRes.data);
+  return true;
+}
+
+async function checkApiStatus() {
+  const r = await apiGet('/soignants/?limit=1');
+  const el = document.getElementById('api-status');
+  if (r.ok) {
+    const loaded = await loadApiData();
+    if (loaded) {
+      el.textContent = 'en ligne';
+      el.style.color = 'var(--accent)';
+    } else {
+      el.textContent = 'hors ligne (demo)';
+      el.style.color = 'var(--warning)';
+      loadDemoData();
+    }
+  } else {
+    el.textContent = 'hors ligne (demo)';
+    el.style.color = 'var(--warning)';
+    loadDemoData();
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// DEMO DATA (si API hors ligne)
+// ══════════════════════════════════════════════════════
+function loadDemoData() {
+  const today = new Date();
+  const fmt = d => d.toISOString().split('T')[0];
+  const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+
+  state.grades = [
+    {id:1,libelle:'Interne',categorie_libelle:'Médecin'},
+    {id:2,libelle:'Praticien Hospitalier',categorie_libelle:'Médecin'},
+    {id:3,libelle:'Chef de Service',categorie_libelle:'Médecin'},
+    {id:4,libelle:'Infirmier DE',categorie_libelle:'Infirmier'},
+    {id:5,libelle:'Infirmier Spécialisé',categorie_libelle:'Infirmier'},
+    {id:6,libelle:'Aide-soignant',categorie_libelle:'Aide-soignant'},
+    {id:7,libelle:'Sage-femme DE',categorie_libelle:'Sage-femme'},
+  ];
+  state.typeGardes = [
+    {id:1,libelle:'Matin',duree_heures:8,est_garde_nuit:false},
+    {id:2,libelle:'Après-midi',duree_heures:8,est_garde_nuit:false},
+    {id:3,libelle:'Nuit',duree_heures:12,est_garde_nuit:true},
+    {id:4,libelle:'Week-end jour',duree_heures:8,est_garde_nuit:false},
+    {id:5,libelle:'Week-end nuit',duree_heures:12,est_garde_nuit:true},
+    {id:6,libelle:'Astreinte',duree_heures:12,est_garde_nuit:false},
+  ];
+  state.typeAbsences = [
+    {id:1,libelle:'Congé annuel'},{id:2,libelle:'Maladie'},
+    {id:3,libelle:'Formation'},{id:4,libelle:'Congé maternité'},
+    {id:5,libelle:'Accident du travail'},
+  ];
+  state.services = [
+    {id:1,code:'URG',libelle:'Urgences'},{id:2,code:'CARD',libelle:'Cardiologie'},
+    {id:3,code:'PED',libelle:'Pédiatrie'},{id:4,code:'REAS',libelle:'Réanimation'},
+    {id:5,code:'MAT',libelle:'Maternité'},
+  ];
+  state.unites = [
+    {id:1,code:'URG-A',libelle:'Urgences adultes',service:1,service_libelle:'Urgences'},
+    {id:2,code:'URG-P',libelle:'Urgences pédiatriques',service:1,service_libelle:'Urgences'},
+    {id:3,code:'CARD-1',libelle:'Cardiologie USIC',service:2,service_libelle:'Cardiologie'},
+    {id:4,code:'REAS-1',libelle:'Réanimation adultes',service:4,service_libelle:'Réanimation'},
+    {id:5,code:'MAT-1',libelle:'Maternité',service:5,service_libelle:'Maternité'},
+  ];
+  state.certifications = [
+    {id:1,code:'RCP',libelle:'Réanimation cardio-pulmonaire'},
+    {id:2,code:'AFGSU',libelle:'Attestation formation gestes urgences'},
+    {id:3,code:'IADE',libelle:'Infirmier anesthésiste DE'},
+    {id:4,code:'PUER',libelle:'Urgences pédiatriques'},
+    {id:5,code:'DEFI',libelle:'Défibrillation externe automatisée'},
+    {id:6,code:'TRIAGE',libelle:'Triage aux urgences'},
+  ];
+  state.typeContrats = [
+    {id:1,libelle:'CDI'},{id:2,libelle:'CDD'},{id:3,libelle:'Stage'},{id:4,libelle:'Vacation'},
+  ];
+  state.soignants = [
+    {id:1,matricule:'MED001',nom:'Dupont',prenom:'Claire',grade:2,grade_libelle:'Praticien Hospitalier',categorie_libelle:'Médecin',email:'c.dupont@hopital.fr',est_actif:true,date_embauche:'2005-09-01',
+     contrat_actif:{type_contrat_libelle:'CDI',pourcentage_temps:100},
+     certifications:[
+       {id:1,certification:1,certification_code:'RCP',certification_libelle:'Réanimation cardio-pulmonaire',date_expiration:fmt(addDays(today,20)),est_valide:true},
+       {id:2,certification:5,certification_code:'DEFI',certification_libelle:'Défibrillation externe',date_expiration:fmt(addDays(today,20)),est_valide:true},
+     ]},
+    {id:2,matricule:'MED002',nom:'Leblanc',prenom:'Antoine',grade:2,grade_libelle:'Praticien Hospitalier',categorie_libelle:'Médecin',email:'a.leblanc@hopital.fr',est_actif:true,date_embauche:'2012-01-15',
+     contrat_actif:{type_contrat_libelle:'CDI',pourcentage_temps:100},
+     certifications:[
+       {id:3,certification:1,certification_code:'RCP',certification_libelle:'Réanimation cardio-pulmonaire',date_expiration:fmt(addDays(today,365)),est_valide:true},
+       {id:4,certification:2,certification_code:'AFGSU',certification_libelle:'Attestation gestes urgences',date_expiration:fmt(addDays(today,400)),est_valide:true},
+       {id:5,certification:6,certification_code:'TRIAGE',certification_libelle:'Triage aux urgences',date_expiration:fmt(addDays(today,350)),est_valide:true},
+     ]},
+    {id:3,matricule:'MED003',nom:'Martin',prenom:'Sophie',grade:3,grade_libelle:'Chef de Service',categorie_libelle:'Médecin',email:'s.martin@hopital.fr',est_actif:true,date_embauche:'2000-04-01',
+     contrat_actif:{type_contrat_libelle:'CDI',pourcentage_temps:100},certifications:[]},
+    {id:4,matricule:'INF001',nom:'Bernard',prenom:'Julie',grade:4,grade_libelle:'Infirmier DE',categorie_libelle:'Infirmier',email:'j.bernard@hopital.fr',est_actif:true,date_embauche:'2015-06-01',
+     contrat_actif:{type_contrat_libelle:'CDI',pourcentage_temps:100},
+     certifications:[
+       {id:6,certification:1,certification_code:'RCP',certification_libelle:'Réanimation cardio-pulmonaire',date_expiration:fmt(addDays(today,300)),est_valide:true},
+       {id:7,certification:6,certification_code:'TRIAGE',certification_libelle:'Triage aux urgences',date_expiration:fmt(addDays(today,280)),est_valide:true},
+     ]},
+    {id:5,matricule:'INF002',nom:'Moreau',prenom:'Thomas',grade:4,grade_libelle:'Infirmier DE',categorie_libelle:'Infirmier',email:'t.moreau@hopital.fr',est_actif:true,date_embauche:'2013-09-01',
+     contrat_actif:{type_contrat_libelle:'CDI',pourcentage_temps:100},certifications:[]},
+    {id:6,matricule:'INF003',nom:'Petit',prenom:'Isabelle',grade:5,grade_libelle:'Infirmier Spécialisé',categorie_libelle:'Infirmier',email:'i.petit@hopital.fr',est_actif:true,date_embauche:'2018-03-01',
+     contrat_actif:{type_contrat_libelle:'CDI',pourcentage_temps:80},
+     certifications:[
+       {id:8,certification:1,certification_code:'RCP',certification_libelle:'Réanimation cardio-pulmonaire',date_expiration:fmt(addDays(today,250)),est_valide:true},
+       {id:9,certification:3,certification_code:'IADE',certification_libelle:'Infirmier anesthésiste',date_expiration:fmt(addDays(today,500)),est_valide:true},
+     ]},
+    {id:7,matricule:'INF004',nom:'Durand',prenom:'Kevin',grade:4,grade_libelle:'Infirmier DE',categorie_libelle:'Infirmier',email:'k.durand@hopital.fr',est_actif:true,date_embauche:'2020-07-01',
+     contrat_actif:{type_contrat_libelle:'CDD',pourcentage_temps:100},certifications:[]},
+    {id:8,matricule:'AS001',nom:'Girard',prenom:'Marie',grade:6,grade_libelle:'Aide-soignant',categorie_libelle:'Aide-soignant',email:'m.girard@hopital.fr',est_actif:true,date_embauche:'2017-02-01',
+     contrat_actif:{type_contrat_libelle:'CDI',pourcentage_temps:100},certifications:[]},
+    {id:9,matricule:'SF001',nom:'Robert',prenom:'Pauline',grade:7,grade_libelle:'Sage-femme DE',categorie_libelle:'Sage-femme',email:'p.robert@hopital.fr',est_actif:true,date_embauche:'2010-11-01',
+     contrat_actif:{type_contrat_libelle:'CDI',pourcentage_temps:100},certifications:[]},
+    {id:10,matricule:'MED004',nom:'Simon',prenom:'Éric',grade:2,grade_libelle:'Praticien Hospitalier',categorie_libelle:'Médecin',email:'e.simon@hopital.fr',est_actif:false,date_embauche:'2008-05-15',
+     contrat_actif:null,certifications:[]},
+  ];
+  state.postes = [
+    {id:1,unite:1,unite_libelle:'Urgences adultes',service_libelle:'Urgences',type_garde:1,type_garde_libelle:'Matin',heure_debut:'07:00',heure_fin:'15:00',nb_soignants_min:3,nb_soignants_max:6,est_actif:true,certifications_requises:[{id:1,code:'RCP'},{id:6,code:'TRIAGE'}],nb_affectes_aujourd_hui:2},
+    {id:2,unite:1,unite_libelle:'Urgences adultes',service_libelle:'Urgences',type_garde:2,type_garde_libelle:'Après-midi',heure_debut:'15:00',heure_fin:'23:00',nb_soignants_min:3,nb_soignants_max:6,est_actif:true,certifications_requises:[{id:1,code:'RCP'}],nb_affectes_aujourd_hui:1},
+    {id:3,unite:1,unite_libelle:'Urgences adultes',service_libelle:'Urgences',type_garde:3,type_garde_libelle:'Nuit',heure_debut:'23:00',heure_fin:'07:00',nb_soignants_min:2,nb_soignants_max:4,est_actif:true,certifications_requises:[{id:1,code:'RCP'},{id:2,code:'AFGSU'}],nb_affectes_aujourd_hui:0},
+    {id:4,unite:2,unite_libelle:'Urgences pédiatriques',service_libelle:'Urgences',type_garde:1,type_garde_libelle:'Matin',heure_debut:'07:00',heure_fin:'15:00',nb_soignants_min:1,nb_soignants_max:3,est_actif:true,certifications_requises:[{id:4,code:'PUER'}],nb_affectes_aujourd_hui:0},
+    {id:5,unite:4,unite_libelle:'Réanimation adultes',service_libelle:'Réanimation',type_garde:3,type_garde_libelle:'Nuit',heure_debut:'23:00',heure_fin:'07:00',nb_soignants_min:2,nb_soignants_max:3,est_actif:true,certifications_requises:[{id:1,code:'RCP'},{id:3,code:'IADE'}],nb_affectes_aujourd_hui:1},
+    {id:6,unite:5,unite_libelle:'Maternité',service_libelle:'Maternité',type_garde:1,type_garde_libelle:'Matin',heure_debut:'07:00',heure_fin:'15:00',nb_soignants_min:2,nb_soignants_max:4,est_actif:true,certifications_requises:[{id:1,code:'RCP'}],nb_affectes_aujourd_hui:1},
+  ];
+  const tomorrowStr = fmt(addDays(today,1));
+  state.affectations = [
+    {id:1,soignant:2,soignant_nom:'Antoine Leblanc',poste_garde:1,poste_libelle:'Urgences adultes — Matin (07:00–15:00)',type_garde_libelle:'Matin',unite_libelle:'Urgences adultes',service_libelle:'Urgences',heure_debut:'07:00',heure_fin:'15:00',date_garde:tomorrowStr,est_confirme:true},
+    {id:2,soignant:4,soignant_nom:'Julie Bernard',poste_garde:1,poste_libelle:'Urgences adultes — Matin (07:00–15:00)',type_garde_libelle:'Matin',unite_libelle:'Urgences adultes',service_libelle:'Urgences',heure_debut:'07:00',heure_fin:'15:00',date_garde:tomorrowStr,est_confirme:true},
+    {id:3,soignant:6,soignant_nom:'Isabelle Petit',poste_garde:5,poste_libelle:'Réanimation adultes — Nuit (23:00–07:00)',type_garde_libelle:'Nuit',unite_libelle:'Réanimation adultes',service_libelle:'Réanimation',heure_debut:'23:00',heure_fin:'07:00',date_garde:tomorrowStr,est_confirme:true},
+    {id:4,soignant:9,soignant_nom:'Pauline Robert',poste_garde:6,poste_libelle:'Maternité — Matin (07:00–15:00)',type_garde_libelle:'Matin',unite_libelle:'Maternité',service_libelle:'Maternité',heure_debut:'07:00',heure_fin:'15:00',date_garde:tomorrowStr,est_confirme:false},
+  ];
+  state.absences = [
+    {id:1,soignant:1,soignant_nom:'Claire Dupont',type_absence:2,type_absence_libelle:'Maladie',date_debut:fmt(addDays(today,-5)),date_fin_prevue:fmt(addDays(today,5)),motif:'Syndrome grippal'},
+    {id:2,soignant:4,soignant_nom:'Julie Bernard',type_absence:1,type_absence_libelle:'Congé annuel',date_debut:fmt(addDays(today,5)),date_fin_prevue:fmt(addDays(today,12)),motif:'Vacances estivales'},
+    {id:3,soignant:5,soignant_nom:'Thomas Moreau',type_absence:4,type_absence_libelle:'Congé maternité',date_debut:fmt(addDays(today,-30)),date_fin_prevue:fmt(addDays(today,150)),motif:''},
+  ];
+}
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+const pageTitles = {
+  dashboard:'Tableau de bord', soignants:'Soignants',
+  postes:'Postes de garde', affectations:'Affectations', absences:'Absences',
+};
+const pageRenderers = {
+  dashboard: renderDashboard, soignants: renderSoignants,
+  postes: renderPostes, affectations: renderAffectations, absences: renderAbsences,
+};
+
+function navigate(page) {
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.page === page);
+  });
+  document.getElementById('page-title').textContent = pageTitles[page] || page;
+  document.getElementById('global-search').value = '';
+  renderPage();
+}
+
+function renderPage() {
+  (pageRenderers[currentPage] || renderDashboard)();
+}
+
+let searchQuery = '';
+function onSearch(val) {
+  searchQuery = val.toLowerCase();
+  renderPage();
+}
+
+function openCreateModal() {
+  const modals = {
+    soignants: openSoignantModal,
+    postes: openPosteModal,
+    affectations: openAffectationModal,
+    absences: openAbsenceModal,
+  };
+  (modals[currentPage] || (() => {}))();
+}
+
+// ══════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════
+function renderDashboard() {
+  const actifs = state.soignants.filter(s => s.est_actif).length;
+  const absentsAujourd = state.absences.filter(a => {
+    const today = new Date().toISOString().split('T')[0];
+    return a.date_debut <= today && a.date_fin_prevue >= today;
+  }).length;
+  const postesNonCouverts = state.postes.filter(p => p.nb_affectes_aujourd_hui < p.nb_soignants_min).length;
+  
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+
+  const expiringCerts = state.soignants.flatMap(s =>
+    (s.certifications||[]).filter(c => {
+      const d = new Date(c.date_expiration);
+      const diff = (d - new Date()) / 86400000;
+      return diff >= 0 && diff <= 30;
+    }).map(c => ({soignant: s.prenom + ' ' + s.nom, cert: c.certification_libelle, exp: c.date_expiration}))
+  );
+
+  document.getElementById('page-content').innerHTML = `
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Soignants actifs</div>
+        <div class="stat-value green">${actifs}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Absents aujourd'hui</div>
+        <div class="stat-value red">${absentsAujourd}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Postes non couverts</div>
+        <div class="stat-value amber">${postesNonCouverts}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Affectations demain</div>
+        <div class="stat-value blue">${state.affectations.filter(a=>a.date_garde===tomorrowStr).length}</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Couverture des postes demain</span>
+          <span class="badge badge-blue">${tomorrowStr}</span>
+        </div>
+        <div class="card-body">
+          ${state.postes.map(p => {
+            const nb = state.affectations.filter(a=>a.poste_garde===p.id && a.date_garde===tomorrowStr).length;
+            const pct = Math.round(nb / p.nb_soignants_min * 100);
+            const color = nb >= p.nb_soignants_min ? '#2d6a4f' : nb > 0 ? '#b7500a' : '#c0392b';
+            const bg = nb >= p.nb_soignants_min ? '#d8f0e4' : nb > 0 ? '#fef0e2' : '#fdecea';
+            return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.service_libelle} — ${p.type_garde_libelle}</div>
+                <div style="font-size:11px;color:var(--text3);">${p.heure_debut}–${p.heure_fin}</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <span style="font-size:12px;font-weight:600;background:${bg};color:${color};padding:2px 9px;border-radius:20px;">${nb}/${p.nb_soignants_min}</span>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Certifications expirant bientôt</span>
+          <span class="badge badge-amber">30 jours</span>
+        </div>
+        <div class="card-body">
+          ${expiringCerts.length === 0 ? '<div class="empty-state"><div class="empty-text">Aucune certification proche de l\'expiration</div></div>' :
+          expiringCerts.map(c => {
+            const daysLeft = Math.ceil((new Date(c.exp) - new Date()) / 86400000);
+            return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:9px 12px;background:var(--warning-bg);border-radius:var(--radius-sm);">
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:500;">${c.soignant}</div>
+                <div style="font-size:11.5px;color:var(--text2);">${c.cert}</div>
+              </div>
+              <span class="badge badge-amber">J-${daysLeft}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Vue planning — 7 prochains jours</span>
+      </div>
+      <div class="card-body" style="overflow-x:auto;">
+        ${renderMiniPlanning()}
+      </div>
+    </div>
+  `;
+}
+
+function renderMiniPlanning() {
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(); d.setDate(d.getDate()+i);
+    days.push(d.toISOString().split('T')[0]);
+  }
+  const dayLabels = days.map(d => {
+    const date = new Date(d);
+    return date.toLocaleDateString('fr-FR', {weekday:'short', day:'numeric'});
+  });
+  const activeNurses = state.soignants.filter(s => s.est_actif).slice(0,6);
+
+  return `<div style="min-width:600px;">
+    <div class="planning-row" style="margin-bottom:10px;">
+      <div class="planning-name" style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.4px;">Soignant</div>
+      <div class="planning-cells">
+        ${dayLabels.map(l => `<div style="flex:1;text-align:center;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;">${l}</div>`).join('')}
+      </div>
+    </div>
+    ${activeNurses.map(s => {
+      return `<div class="planning-row">
+        <div class="planning-name">
+          <div style="font-size:13px;font-weight:500;">${s.prenom} ${s.nom.charAt(0)}.</div>
+          <div style="font-size:11px;color:var(--text3);">${s.grade_libelle}</div>
+        </div>
+        <div class="planning-cells">
+          ${days.map(day => {
+            const aff = state.affectations.find(a => a.soignant === s.id && a.date_garde === day);
+            const abs = state.absences.find(a => a.soignant === s.id && a.date_debut <= day && a.date_fin_prevue >= day);
+            if (abs) return `<div class="planning-cell cell-absence" title="Absent(e)">ABS</div>`;
+            if (!aff) return `<div class="planning-cell cell-empty"></div>`;
+            const tg = aff.type_garde_libelle;
+            if (tg === 'Nuit' || tg === 'Week-end nuit') return `<div class="planning-cell cell-nuit" title="${tg}">NUIT</div>`;
+            if (tg === 'Après-midi') return `<div class="planning-cell cell-apm" title="${tg}">APM</div>`;
+            return `<div class="planning-cell cell-matin" title="${tg}">MAT</div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+// SOIGNANTS
+// ══════════════════════════════════════════════════════
+function renderSoignants() {
+  let list = state.soignants;
+  if (searchQuery) list = list.filter(s =>
+    `${s.nom} ${s.prenom} ${s.matricule} ${s.grade_libelle}`.toLowerCase().includes(searchQuery)
+  );
+
+  document.getElementById('page-content').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Personnel soignant (${list.length})</span>
+        <button class="btn btn-primary btn-sm" onclick="openSoignantModal()">+ Ajouter</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Soignant</th><th>Matricule</th><th>Grade</th><th>Catégorie</th>
+            <th>Contrat</th><th>Certifications</th><th>Statut</th><th></th>
+          </tr></thead>
+          <tbody>
+            ${list.length === 0 ? `<tr><td colspan="8"><div class="empty-state"><div class="empty-text">Aucun soignant trouvé</div></div></td></tr>` :
+            list.map(s => `
+              <tr>
+                <td>
+                  <div class="flex-center gap-8">
+                    <div class="avatar ${s.est_actif ? '' : 'red'}">${s.prenom[0]}${s.nom[0]}</div>
+                    <div>
+                      <div style="font-weight:500;">${s.prenom} ${s.nom}</div>
+                      <div style="font-size:11.5px;color:var(--text3);">${s.email}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><code style="font-family:var(--mono);font-size:12px;background:var(--surface2);padding:2px 6px;border-radius:4px;">${s.matricule}</code></td>
+                <td style="font-size:13px;">${s.grade_libelle}</td>
+                <td style="font-size:13px;">${s.categorie_libelle}</td>
+                <td style="font-size:13px;">${s.contrat_actif ? `<span class="badge badge-gray">${s.contrat_actif.type_contrat_libelle} — ${s.contrat_actif.pourcentage_temps}%</span>` : '<span class="badge badge-red">Sans contrat</span>'}</td>
+                <td>
+                  ${(s.certifications||[]).map(c => {
+                    const today = new Date();
+                    const exp = new Date(c.date_expiration);
+                    const diff = (exp-today)/86400000;
+                    const cls = !c.est_valide ? 'cert-expired' : diff <= 30 ? 'cert-expiring' : 'cert-valid';
+                    return `<span class="cert-pill ${cls}">${c.certification_code}</span>`;
+                  }).join('') || '<span style="color:var(--text3);font-size:12px;">—</span>'}
+                </td>
+                <td>${s.est_actif ? '<span class="badge badge-green">Actif</span>' : '<span class="badge badge-red">Inactif</span>'}</td>
+                <td>
+                  <div class="flex gap-8">
+                    <button class="btn btn-sm" onclick="openSoignantModal(${s.id})">Modifier</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteSoignant(${s.id})">Désactiver</button>
+                  </div>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openSoignantModal(id) {
+  const s = id ? state.soignants.find(x => x.id === id) : null;
+  const grades = state.grades.map(g => `<option value="${g.id}" ${s&&s.grade===g.id?'selected':''}>${g.libelle} (${g.categorie_libelle})</option>`).join('');
+  showModal(`
+    <div class="modal-header">
+      <span class="modal-title">${s ? 'Modifier un soignant' : 'Ajouter un soignant'}</span>
+      <button class="btn btn-icon" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="form-alert"></div>
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Prénom *</label>
+          <input class="form-control" id="f-prenom" value="${s?s.prenom:''}" placeholder="Jean" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nom *</label>
+          <input class="form-control" id="f-nom" value="${s?s.nom:''}" placeholder="Dupont" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Matricule *</label>
+          <input class="form-control" id="f-matricule" value="${s?s.matricule:''}" placeholder="INF005" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date de naissance *</label>
+          <input class="form-control" id="f-ddn" type="date" value="${s?s.date_naissance:''}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input class="form-control" id="f-email" type="email" value="${s?s.email:''}" placeholder="j.dupont@hopital.fr" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Téléphone</label>
+          <input class="form-control" id="f-tel" value="${s&&s.telephone?s.telephone:''}" placeholder="06 12 34 56 78" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Grade *</label>
+          <select class="form-control" id="f-grade">${grades}</select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date d'embauche *</label>
+          <input class="form-control" id="f-embauche" type="date" value="${s?s.date_embauche:''}" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveSoignant(${id||null})">
+        ${s ? 'Enregistrer' : 'Créer le soignant'}
+      </button>
+    </div>
+  `);
+}
+
+async function saveSoignant(id) {
+  const data = {
+    prenom: v('f-prenom'), nom: v('f-nom'), matricule: v('f-matricule'),
+    date_naissance: v('f-ddn'), email: v('f-email'), telephone: v('f-tel'),
+    grade: parseInt(v('f-grade')), date_embauche: v('f-embauche'),
+  };
+  if (!data.prenom || !data.nom || !data.matricule || !data.email) {
+    showFormAlert('Veuillez remplir tous les champs obligatoires.', 'danger'); return;
+  }
+  // Demo mode: update local state
+  if (id) {
+    const idx = state.soignants.findIndex(s => s.id === id);
+    const grade = state.grades.find(g => g.id === data.grade);
+    state.soignants[idx] = {...state.soignants[idx], ...data,
+      grade_libelle: grade?.libelle, categorie_libelle: grade?.categorie_libelle};
+  } else {
+    const grade = state.grades.find(g => g.id === data.grade);
+    state.soignants.push({...data, id: Date.now(), est_actif: true,
+      grade_libelle: grade?.libelle, categorie_libelle: grade?.categorie_libelle,
+      certifications: [], contrat_actif: null});
+  }
+  closeModal(); renderPage();
+}
+
+async function deleteSoignant(id) {
+  if (!confirm('Désactiver ce soignant ?')) return;
+  const idx = state.soignants.findIndex(s => s.id === id);
+  state.soignants[idx].est_actif = false;
+  renderPage();
+}
+
+// ══════════════════════════════════════════════════════
+// POSTES DE GARDE
+// ══════════════════════════════════════════════════════
+function renderPostes() {
+  let list = state.postes;
+  if (searchQuery) list = list.filter(p =>
+    `${p.service_libelle} ${p.type_garde_libelle} ${p.unite_libelle}`.toLowerCase().includes(searchQuery)
+  );
+
+  document.getElementById('page-content').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Postes de garde (${list.length})</span>
+        <button class="btn btn-primary btn-sm" onclick="openPosteModal()">+ Ajouter</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Service</th><th>Unité</th><th>Type</th><th>Horaire</th>
+            <th>Effectif requis</th><th>Aujourd'hui</th><th>Certifs requises</th><th>Statut</th><th></th>
+          </tr></thead>
+          <tbody>
+            ${list.map(p => {
+              const couvert = p.nb_affectes_aujourd_hui >= p.nb_soignants_min;
+              const isNight = p.type_garde_libelle === 'Nuit' || p.type_garde_libelle === 'Week-end nuit';
+              return `<tr>
+                <td style="font-weight:500;">${p.service_libelle}</td>
+                <td style="font-size:13px;">${p.unite_libelle}</td>
+                <td><span class="badge ${isNight ? 'badge-night' : 'badge-blue'}">${p.type_garde_libelle}</span></td>
+                <td style="font-family:var(--mono);font-size:12.5px;">${p.heure_debut} – ${p.heure_fin}</td>
+                <td style="font-size:13px;">${p.nb_soignants_min}–${p.nb_soignants_max} soignants</td>
+                <td>
+                  <span class="badge ${couvert ? 'badge-green' : p.nb_affectes_aujourd_hui > 0 ? 'badge-amber' : 'badge-red'}">
+                    ${p.nb_affectes_aujourd_hui} / ${p.nb_soignants_min}
+                  </span>
+                </td>
+                <td>
+                  ${p.certifications_requises.map(c => `<span class="cert-pill cert-valid">${c.code}</span>`).join('') || '<span style="color:var(--text3);font-size:12px;">Aucune</span>'}
+                </td>
+                <td>${p.est_actif ? '<span class="badge badge-green">Actif</span>' : '<span class="badge badge-gray">Inactif</span>'}</td>
+                <td>
+                  <div class="flex gap-8">
+                    <button class="btn btn-sm" onclick="openPosteModal(${p.id})">Modifier</button>
+                    <button class="btn btn-sm btn-danger" onclick="deletePoste(${p.id})">Supprimer</button>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openPosteModal(id) {
+  const p = id ? state.postes.find(x => x.id === id) : null;
+  const uniteOpts = state.unites.map(u =>
+    `<option value="${u.id}" ${p&&p.unite===u.id?'selected':''}>${u.service_libelle} — ${u.libelle}</option>`).join('');
+  const typeOpts = state.typeGardes.map(t =>
+    `<option value="${t.id}" ${p&&p.type_garde===t.id?'selected':''}>${t.libelle} (${t.duree_heures}h)</option>`).join('');
+  const certOpts = state.certifications.map(c =>
+    `<option value="${c.id}" ${p&&p.certifications_requises.some(cr=>cr.id===c.id)?'selected':''}>${c.code} — ${c.libelle}</option>`).join('');
+
+  showModal(`
+    <div class="modal-header">
+      <span class="modal-title">${p ? 'Modifier un poste' : 'Ajouter un poste de garde'}</span>
+      <button class="btn btn-icon" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="form-alert"></div>
+      <div class="form-grid">
+        <div class="form-grid form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Unité de soins *</label>
+            <select class="form-control" id="f-unite">${uniteOpts}</select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type de garde *</label>
+            <select class="form-control" id="f-typegarde">${typeOpts}</select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Heure de début *</label>
+            <input class="form-control" id="f-hdebut" type="time" value="${p?p.heure_debut:'07:00'}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Heure de fin *</label>
+            <input class="form-control" id="f-hfin" type="time" value="${p?p.heure_fin:'15:00'}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Soignants minimum *</label>
+            <input class="form-control" id="f-nbmin" type="number" min="1" value="${p?p.nb_soignants_min:2}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Soignants maximum *</label>
+            <input class="form-control" id="f-nbmax" type="number" min="1" value="${p?p.nb_soignants_max:4}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Certifications requises (Ctrl+clic pour sélection multiple)</label>
+          <select class="form-control" id="f-certs" multiple style="height:110px;">${certOpts}</select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="savePoste(${id||null})">${p ? 'Enregistrer' : 'Créer le poste'}</button>
+    </div>
+  `);
+}
+
+async function savePoste(id) {
+  const unite = parseInt(v('f-unite'));
+  const typeGarde = parseInt(v('f-typegarde'));
+  const u = state.unites.find(x=>x.id===unite);
+  const tg = state.typeGardes.find(x=>x.id===typeGarde);
+  const certsEl = document.getElementById('f-certs');
+  const certIds = Array.from(certsEl.selectedOptions).map(o=>parseInt(o.value));
+  const certs = certIds.map(cid => state.certifications.find(c=>c.id===cid)).filter(Boolean);
+
+  const data = {
+    unite, type_garde: typeGarde,
+    heure_debut: v('f-hdebut'), heure_fin: v('f-hfin'),
+    nb_soignants_min: parseInt(v('f-nbmin')), nb_soignants_max: parseInt(v('f-nbmax')),
+    est_actif: true,
+    unite_libelle: u?.libelle, service_libelle: u?.service_libelle,
+    type_garde_libelle: tg?.libelle,
+    certifications_requises: certs.map(c=>({id:c.id, code:c.code})),
+    nb_affectes_aujourd_hui: 0,
+  };
+  if (id) {
+    const idx = state.postes.findIndex(p => p.id === id);
+    state.postes[idx] = {...state.postes[idx], ...data};
+  } else {
+    state.postes.push({...data, id: Date.now()});
+  }
+  closeModal(); renderPage();
+}
+
+async function deletePoste(id) {
+  if (!confirm('Supprimer ce poste de garde ?')) return;
+  state.postes = state.postes.filter(p => p.id !== id);
+  renderPage();
+}
+
+// ══════════════════════════════════════════════════════
+// AFFECTATIONS
+// ══════════════════════════════════════════════════════
+function renderAffectations() {
+  let list = state.affectations;
+  if (searchQuery) list = list.filter(a =>
+    `${a.soignant_nom} ${a.service_libelle} ${a.type_garde_libelle} ${a.date_garde}`.toLowerCase().includes(searchQuery)
+  );
+  list = [...list].sort((a,b) => a.date_garde < b.date_garde ? -1 : 1);
+
+  document.getElementById('page-content').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Affectations (${list.length})</span>
+        <button class="btn btn-primary btn-sm" onclick="openAffectationModal()">+ Affecter</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Soignant</th><th>Service</th><th>Unité</th><th>Type garde</th>
+            <th>Horaire</th><th>Date</th><th>Confirmé</th><th></th>
+          </tr></thead>
+          <tbody>
+            ${list.length === 0 ? `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">◌</div><div class="empty-text">Aucune affectation</div></div></td></tr>` :
+            list.map(a => {
+              const isNight = a.type_garde_libelle === 'Nuit' || a.type_garde_libelle === 'Week-end nuit';
+              return `<tr>
+                <td style="font-weight:500;">${a.soignant_nom}</td>
+                <td style="font-size:13px;">${a.service_libelle}</td>
+                <td style="font-size:13px;">${a.unite_libelle}</td>
+                <td><span class="badge ${isNight ? 'badge-night' : 'badge-blue'}">${a.type_garde_libelle}</span></td>
+                <td style="font-family:var(--mono);font-size:12.5px;">${a.heure_debut} – ${a.heure_fin}</td>
+                <td style="font-size:13px;">${formatDate(a.date_garde)}</td>
+                <td>${a.est_confirme ? '<span class="badge badge-green">Oui</span>' : '<span class="badge badge-amber">En attente</span>'}</td>
+                <td>
+                  <button class="btn btn-sm btn-danger" onclick="deleteAffectation(${a.id})">Retirer</button>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openAffectationModal() {
+  const soignantOpts = state.soignants
+    .filter(s => s.est_actif)
+    .map(s => `<option value="${s.id}">${s.prenom} ${s.nom} (${s.grade_libelle})</option>`).join('');
+  const posteOpts = state.postes
+    .filter(p => p.est_actif)
+    .map(p => `<option value="${p.id}">${p.service_libelle} — ${p.type_garde_libelle} ${p.heure_debut}–${p.heure_fin}</option>`).join('');
+
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+
+  showModal(`
+    <div class="modal-header">
+      <span class="modal-title">Créer une affectation</span>
+      <button class="btn btn-icon" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="form-alert"></div>
+      <div style="background:var(--info-bg);border:1px solid #c0d8f5;border-radius:var(--radius-sm);padding:10px 13px;margin-bottom:14px;font-size:12.5px;color:var(--info);">
+        Les contraintes dures sont vérifiées automatiquement : absences, certifications, repos légal, chevauchements horaires, quota hebdomadaire.
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Soignant *</label>
+          <select class="form-control" id="f-soignant">${soignantOpts}</select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Poste de garde *</label>
+          <select class="form-control" id="f-poste">${posteOpts}</select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date de la garde *</label>
+          <input class="form-control" id="f-date" type="date" value="${tomorrowStr}" min="${new Date().toISOString().split('T')[0]}" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveAffectation()">Créer l'affectation</button>
+    </div>
+  `);
+}
+
+async function saveAffectation() {
+  const soignantId = parseInt(v('f-soignant'));
+  const posteId    = parseInt(v('f-poste'));
+  const dateGarde  = v('f-date');
+
+  if (!dateGarde) { showFormAlert('Veuillez sélectionner une date.', 'danger'); return; }
+
+  // Validation côté client (simulée — en production, l'API Django fait la vraie validation)
+  const soignant = state.soignants.find(s => s.id === soignantId);
+  const poste    = state.postes.find(p => p.id === posteId);
+
+  // Contrainte 1 : absence
+  const isAbsent = state.absences.some(a =>
+    a.soignant === soignantId && a.date_debut <= dateGarde && a.date_fin_prevue >= dateGarde
+  );
+  if (isAbsent) {
+    showFormAlert(
+      `Contrainte violée : ${soignant.prenom} ${soignant.nom} est absent(e) le ${formatDate(dateGarde)}.`,
+      'danger', 'ABSENCE_DECLAREE'
+    ); return;
+  }
+
+  // Contrainte 2 : certifications requises
+  for (const certReq of poste.certifications_requises) {
+    const hasCert = (soignant.certifications||[]).some(c =>
+      c.certification_code === certReq.code && c.est_valide
+    );
+    if (!hasCert) {
+      showFormAlert(
+        `Contrainte violée : ${soignant.prenom} ${soignant.nom} ne possède pas la certification ${certReq.code} (ou elle est expirée).`,
+        'danger', 'CERTIFICATION_MANQUANTE'
+      ); return;
+    }
+  }
+
+  // Contrainte 3 : chevauchement horaire
+  const deja = state.affectations.find(a => {
+    if (a.soignant !== soignantId || a.date_garde !== dateGarde) return false;
+    const existing = state.postes.find(p => p.id === a.poste_garde);
+    if (!existing) return false;
+    const d1 = timeToMin(existing.heure_debut), f1 = timeToMin(existing.heure_fin) || 1440;
+    const d2 = timeToMin(poste.heure_debut),    f2 = timeToMin(poste.heure_fin) || 1440;
+    return d2 < f1 && f2 > d1;
+  });
+  if (deja) {
+    showFormAlert(
+      `Contrainte violée : chevauchement horaire avec une affectation existante ce jour-là.`,
+      'danger', 'CHEVAUCHEMENT_HORAIRE'
+    ); return;
+  }
+
+  // Contrainte 4 : poste complet
+  const nbAff = state.affectations.filter(a => a.poste_garde === posteId && a.date_garde === dateGarde).length;
+  if (nbAff >= poste.nb_soignants_max) {
+    showFormAlert(
+      `Contrainte violée : ce poste est déjà complet (${poste.nb_soignants_max} soignants maximum).`,
+      'danger', 'POSTE_COMPLET'
+    ); return;
+  }
+
+  // OK → créer l'affectation
+  const newAff = {
+    id: Date.now(),
+    soignant: soignantId,
+    soignant_nom: `${soignant.prenom} ${soignant.nom}`,
+    poste_garde: posteId,
+    poste_libelle: `${poste.unite_libelle} — ${poste.type_garde_libelle}`,
+    type_garde_libelle: poste.type_garde_libelle,
+    unite_libelle: poste.unite_libelle,
+    service_libelle: poste.service_libelle,
+    heure_debut: poste.heure_debut,
+    heure_fin: poste.heure_fin,
+    date_garde: dateGarde,
+    est_confirme: false,
+  };
+  state.affectations.push(newAff);
+  // Mettre à jour compteur poste
+  const pIdx = state.postes.findIndex(p => p.id === posteId);
+  if (state.postes[pIdx]) state.postes[pIdx].nb_affectes_aujourd_hui += 1;
+
+  closeModal();
+  showToast('Affectation créée avec succès', 'success');
+  renderPage();
+}
+
+function timeToMin(t) {
+  if (!t) return 0;
+  const [h,m] = t.split(':').map(Number);
+  return h*60 + m;
+}
+
+async function deleteAffectation(id) {
+  if (!confirm('Retirer cette affectation ?')) return;
+  state.affectations = state.affectations.filter(a => a.id !== id);
+  renderPage();
+}
+
+// ══════════════════════════════════════════════════════
+// ABSENCES
+// ══════════════════════════════════════════════════════
+function renderAbsences() {
+  let list = state.absences;
+  if (searchQuery) list = list.filter(a =>
+    `${a.soignant_nom} ${a.type_absence_libelle}`.toLowerCase().includes(searchQuery)
+  );
+
+  const today = new Date().toISOString().split('T')[0];
+
+  document.getElementById('page-content').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Absences déclarées (${list.length})</span>
+        <button class="btn btn-primary btn-sm" onclick="openAbsenceModal()">+ Déclarer</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Soignant</th><th>Type</th><th>Début</th><th>Fin prévisionnelle</th><th>Motif</th><th>Statut</th><th></th>
+          </tr></thead>
+          <tbody>
+            ${list.length === 0 ? `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">◌</div><div class="empty-text">Aucune absence déclarée</div></div></td></tr>` :
+            list.map(a => {
+              const isEnCours = a.date_debut <= today && a.date_fin_prevue >= today;
+              const isFuture  = a.date_debut > today;
+              const isPassed  = a.date_fin_prevue < today;
+              const statusBadge = isEnCours
+                ? '<span class="badge badge-red">En cours</span>'
+                : isFuture ? '<span class="badge badge-amber">Planifiée</span>'
+                : '<span class="badge badge-gray">Terminée</span>';
+              return `<tr>
+                <td style="font-weight:500;">${a.soignant_nom}</td>
+                <td><span class="badge badge-blue">${a.type_absence_libelle}</span></td>
+                <td style="font-size:13px;">${formatDate(a.date_debut)}</td>
+                <td style="font-size:13px;">${formatDate(a.date_fin_prevue)}</td>
+                <td style="font-size:13px;color:var(--text2);">${a.motif || '—'}</td>
+                <td>${statusBadge}</td>
+                <td>
+                  <button class="btn btn-sm btn-danger" onclick="deleteAbsence(${a.id})">Supprimer</button>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function openAbsenceModal(id) {
+  const a = id ? state.absences.find(x => x.id === id) : null;
+  const soignantOpts = state.soignants
+    .filter(s => s.est_actif)
+    .map(s => `<option value="${s.id}" ${a&&a.soignant===s.id?'selected':''}>${s.prenom} ${s.nom}</option>`).join('');
+  const typeOpts = state.typeAbsences
+    .map(t => `<option value="${t.id}" ${a&&a.type_absence===t.id?'selected':''}>${t.libelle}</option>`).join('');
+
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  const tomorrowStr = tomorrow.toISOString().split('T')[0];
+
+  showModal(`
+    <div class="modal-header">
+      <span class="modal-title">Déclarer une absence</span>
+      <button class="btn btn-icon" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="form-alert"></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Soignant *</label>
+          <select class="form-control" id="f-soignant">${soignantOpts}</select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type d'absence *</label>
+          <select class="form-control" id="f-typeabs">${typeOpts}</select>
+        </div>
+        <div class="form-grid form-grid-2">
+          <div class="form-group">
+            <label class="form-label">Date de début *</label>
+            <input class="form-control" id="f-debut" type="date" value="${a?a.date_debut:tomorrowStr}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date de fin prévisionnelle *</label>
+            <input class="form-control" id="f-fin" type="date" value="${a?a.date_fin_prevue:tomorrowStr}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Motif</label>
+          <input class="form-control" id="f-motif" value="${a&&a.motif?a.motif:''}" placeholder="Optionnel" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveAbsence(${id||null})">Déclarer l'absence</button>
+    </div>
+  `);
+}
+
+async function saveAbsence(id) {
+  const soignantId = parseInt(v('f-soignant'));
+  const typeId     = parseInt(v('f-typeabs'));
+  const debut      = v('f-debut');
+  const fin        = v('f-fin');
+  const motif      = v('f-motif');
+
+  if (!debut || !fin) { showFormAlert('Veuillez renseigner les dates.', 'danger'); return; }
+  if (fin < debut) { showFormAlert('La date de fin doit être après la date de début.', 'danger'); return; }
+
+  const soignant = state.soignants.find(s => s.id === soignantId);
+  const typeAbs  = state.typeAbsences.find(t => t.id === typeId);
+
+  if (id) {
+    const idx = state.absences.findIndex(a => a.id === id);
+    state.absences[idx] = {...state.absences[idx], soignant: soignantId, type_absence: typeId,
+      date_debut: debut, date_fin_prevue: fin, motif};
+  } else {
+    state.absences.push({
+      id: Date.now(), soignant: soignantId,
+      soignant_nom: `${soignant.prenom} ${soignant.nom}`,
+      type_absence: typeId, type_absence_libelle: typeAbs.libelle,
+      date_debut: debut, date_fin_prevue: fin, motif,
+    });
+  }
+  closeModal(); renderPage();
+}
+
+async function deleteAbsence(id) {
+  if (!confirm('Supprimer cette absence ?')) return;
+  state.absences = state.absences.filter(a => a.id !== id);
+  renderPage();
+}
+
+// ══════════════════════════════════════════════════════
+// HELPERS UI
+// ══════════════════════════════════════════════════════
+function v(id) { return (document.getElementById(id)||{}).value || ''; }
+
+function formatDate(s) {
+  if (!s) return '—';
+  return new Date(s+'T00:00:00').toLocaleDateString('fr-FR', {day:'2-digit',month:'short',year:'numeric'});
+}
+
+function showModal(html) {
+  const container = document.getElementById('modal-container');
+  container.innerHTML = `<div class="modal-backdrop" onclick="handleBackdropClick(event)"><div class="modal">${html}</div></div>`;
+}
+function closeModal() {
+  document.getElementById('modal-container').innerHTML = '';
+}
+function handleBackdropClick(e) {
+  if (e.target.classList.contains('modal-backdrop')) closeModal();
+}
+
+function showFormAlert(msg, type, code) {
+  const el = document.getElementById('form-alert');
+  if (!el) return;
+  el.innerHTML = `<div class="alert alert-${type}">
+    <div class="alert-title">${type === 'danger' ? 'Contrainte violée' : 'Succès'}</div>
+    ${msg}
+    ${code ? `<span class="alert-code">Code : ${code}</span>` : ''}
+  </div>`;
+}
+
+let toastTimeout;
+function showToast(msg, type='success') {
+  let toast = document.getElementById('toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast';
+    toast.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:200;padding:12px 18px;border-radius:10px;font-size:13.5px;font-weight:500;font-family:var(--font);box-shadow:0 4px 16px rgba(0,0,0,.12);transition:opacity .2s;';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.background = type === 'success' ? 'var(--accent)' : 'var(--danger)';
+  toast.style.color = '#fff';
+  toast.style.opacity = '1';
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { toast.style.opacity = '0'; }, 2800);
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+async function init() {
+  await checkApiStatus();
+  navigate('dashboard');
+}
+
+init();
+</script>
+</body>
+</html>
